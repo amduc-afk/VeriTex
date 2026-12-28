@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>VeriTex — Vérifier avant de partager</title>
+  <link rel="icon" type="image/jpeg" href="/static/1000376413.jpg" />
+  <style>
+    :root {
+      --bg-main: #071222;
+      --bg-card: #0e1e36;
+      --bg-card-2: #132847;
+      --border: #1e3a5f;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #0072ff;
+      --cyan: #00c6ff;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --info: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #0d2240 0%, var(--bg-main) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-title span { color: var(--cyan); }
+
+    .slogan {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: none;
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .panel {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .panel.active { display: block; }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 12px;
+      font-size: 0.96rem;
+      resize: vertical;
+      margin-bottom: 14px;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
+    .upload-box {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--bg-main);
+      margin-bottom: 14px;
+    }
+
+    .upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .upload-row > div {
+      min-width: 0;
+      flex: 1 1 220px;
+    }
+
+    input[type="file"] {
+      max-width: 100%;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .preview-img {
+      display: none;
+      width: 100%;
+      max-width: 100%;
+      height: 240px;
+      margin-top: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 200px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sm {
+      background: var(--bg-card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-sm:hover {
+      border-color: var(--cyan);
+    }
+
+    .btn-sm.selected-up {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--ok);
+      color: #34d399;
+    }
+
+    .btn-sm.selected-down {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--bad);
+      color: #f87171;
+    }
+
+    .result-card {
+      margin-top: 18px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: none;
+    }
+
+    .result-card.visible { display: block; }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+
+    .b-ok { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid var(--ok); }
+    .b-bad { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid var(--bad); }
+    .b-part { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid var(--warn); }
+    .b-check { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid var(--info); }
+    .b-imp { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid #64748b; }
+
+    .section-block {
+      margin-top: 14px;
+    }
+
+    .section-block h3 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .section-block p, .section-block li {
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .section-block ul { padding-left: 18px; }
+
+    .source-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
+    .source-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(0, 198, 255, 0.16);
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .source-item a {
+      color: #60a5fa;
+      word-break: break-all;
+      font-size: 0.86rem;
+    }
+
+    .result-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .share-group, .feedback-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-msg {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .history-item {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .disclaimer {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .u-style-1 { display:flex; justify-content:space-between; align-items:center; margin-top:-8px; margin-bottom:14px; font-size:0.8rem; color:var(--muted); }
+    .u-style-2 { display:none; margin-top:8px; font-size:0.82rem; color:var(--muted); }
+    .u-style-3 { display:none; margin-top:12px; gap:8px; flex-wrap:wrap; align-items:center; }
+    .u-style-4 { font-size:0.84rem; padding:7px 12px; border-radius:8px; border:1px solid #1e3a5f; background:#132847; color:#f1f5f9; font-weight:600; cursor:pointer; }
+    .u-style-5 { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .u-style-6 { margin-bottom:10px; }
+    .u-style-7 { line-height:1.55; margin-bottom:10px; }
+    .u-style-8 { line-height:1.55; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="/static/1000376413.jpg" alt="Icône VeriTex" class="brand-icon" />
+        <div>
+          <div class="brand-title">Veri<span>Tex</span></div>
+          <div class="slogan">Vérifier avant de partager.</div>
+        </div>
+      </div>
+      <div id="apiStatus" class="status-pill" aria-hidden="true"></div>
+    </header>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="verify">Vérifier</button>
+      <button type="button" class="tab-btn" data-tab="history">Historique (<span id="histCount">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="about">À propos &amp; Limites</button>
+    </div>
+
+    <!-- ONGLET VÉRIFIER -->
+    <section id="tab-verify" class="panel active">
+      <label for="infoInput">Texte ou affirmation à vérifier</label>
+      <textarea id="infoInput" placeholder="Collez ou saisissez une information (annonce, message, communiqué)..."></textarea>
+      <div class="u-style-1">
+        <span>Astuce : vous pouvez aussi coller une image directement (Ctrl+V).</span>
+        <span id="charCount">0 / 6000</span>
+      </div>
+
+      <div class="upload-box">
+        <div class="upload-row">
+          <div>
+            <strong>Ajouter une image (capture d'écran, affiche, document)</strong>
+            <div class="slogan">Formats acceptés : JPG, PNG, WEBP</div>
+          </div>
+          <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" />
+        </div>
+        <img id="imagePreview" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" class="preview-img" alt="Aperçu de l'image" />
+        <!-- Infos image / EXIF sous l'aperçu -->
+        <div class="u-style-2" id="exifInfoBox"></div>
+
+        <div class="u-style-3" id="reverse-search-box">
+          <button class="u-style-4" type="button" id="originCheckBtn">
+            🔎 Vérifier l'origine de l'image
+          </button>
+          <button class="u-style-4" type="button" id="historyCheckBtn">
+            🕒 Vérifier l'historique de l'image
+          </button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="verifyBtn" class="btn-primary">Lancer la vérification</button>
+        <button id="clearBtn" class="btn-secondary" type="button">Effacer</button>
+      </div>
+
+      <div id="resultCard" class="result-card">
+        <div id="statusBadge" class="badge"></div>
+
+        <div class="section-block">
+          <h3>Explication</h3>
+          <p id="resExplanation"></p>
+        </div>
+
+        <div class="section-block">
+          <h3>Affirmations analysées</h3>
+          <ul id="resClaims"></ul>
+        </div>
+
+        <div class="section-block">
+          <h3>Sources</h3>
+          <div id="resSources"></div>
+          <iframe id="searchBox" title="Suggestions de recherche Google" sandbox="allow-popups allow-popups-to-escape-sandbox" style="display:none;width:100%;height:80px;border:0;margin-top:8px;"></iframe>
+        </div>
+
+        <div class="section-block">
+          <h3>Limites de l'analyse</h3>
+          <p id="resLimitations"></p>
+        </div>
+
+        <div class="section-block">
+          <h3>Recommandation</h3>
+          <p id="resRecommendation"></p>
+        </div>
+
+        <div class="result-footer">
+          <div class="share-group">
+            <button id="copyBtn" class="btn-sm" type="button">Copier le rapport</button>
+            <button id="whatsappBtn" class="btn-sm" type="button">Partager sur WhatsApp</button>
+            <button id="cardBtn" class="btn-sm" type="button">🖼️ Carte image</button>
+            <button id="shareCardBtn" class="btn-sm" type="button">📤 Partager la carte</button>
+          </div>
+          <div class="feedback-group">
+            <button id="usefulBtn" class="btn-sm" type="button">👍 Utile</button>
+            <button id="notUsefulBtn" class="btn-sm" type="button">👎 Pas convaincant</button>
+          </div>
+        </div>
+        <div id="feedbackMsg" class="feedback-msg"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET HISTORIQUE -->
+    <section id="tab-history" class="panel">
+      <div class="u-style-5">
+        <h2>Historique local des vérifications</h2>
+        <button id="clearHistoryBtn" class="btn-secondary" type="button">Tout supprimer</button>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- ONGLET À PROPOS -->
+    <section id="tab-about" class="panel">
+      <h2 class="u-style-6">À propos de VeriTex &amp; Limites</h2>
+      <p class="u-style-7">
+        <strong>VeriTex</strong> est un outil d'aide à la première vérification d'informations diffusées en ligne ou sur les réseaux sociaux. Il donne la priorité aux sources officielles et signale les contenus insuffisants ou insignifiants.
+      </p>
+      <p class="u-style-8">
+        VeriTex ne garantit pas la vérité absolue et ne remplace ni le jugement humain ni la consultation directe des communiqués officiels.
+      </p>
+    </section>
+
+    <div class="disclaimer">
+      VeriTex — Outil d'aide à la vérification. Vérifier avant de partager.
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "veritex_history_v1";
+    const FEEDBACK_KEY = "veritex_feedback_v1";
+    let currentImageBase64 = null;
+    let currentMimeType = null;
+    let lastResultData = null;
+    let lastCheckedInput = "";
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== "string") return "";
+      const trimmed = rawUrl.trim();
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          return parsed.href;
+        }
+        return "";
+      } catch {
+        return "";
+      }
+    }
+
+    // Navigation onglets
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "history") renderHistory();
+      });
+    });
+
+    async function checkBackend() {
+      if (!navigator.onLine) return;
+      try {
+        await fetch("/api/health");
+      } catch {
+        // Silencieux côté interface utilisateur
+      }
+    }
+
+    function syncReverseSearchBox() {
+      const reverseBox = document.getElementById("reverse-search-box");
+      if (reverseBox) {
+        reverseBox.style.display = currentImageBase64 ? "flex" : "none";
+      }
+    }
+
+    // Vérification interne de l'origine et de l'historique de l'image
+    async function runInternalImageCheck(modeLabel, modeInstruction) {
+      if (!currentImageBase64) {
+        alert("Veuillez d'abord ajouter une image à vérifier.");
+        return;
+      }
+
+      const originBtn = document.getElementById("originCheckBtn");
+      const historyBtn = document.getElementById("historyCheckBtn");
+      const verifyBtn = document.getElementById("verifyBtn");
+      const userText = document.getElementById("infoInput").value.trim();
+
+      const combinedPromptText = [
+        userText,
+        `[${modeLabel}] ${modeInstruction}`
+      ].filter(Boolean).join("\n\n");
+
+      lastCheckedInput = userText || `[${modeLabel} — Image soumise]`;
+      if (originBtn) originBtn.disabled = true;
+      if (historyBtn) historyBtn.disabled = true;
+      if (verifyBtn) {
+        verifyBtn.disabled = true;
+        verifyBtn.textContent = modeLabel + "...";
+      }
+
+      try {
+        const res = await fetch("/api/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: combinedPromptText,
+            image_base64: currentImageBase64,
+            mime_type: currentMimeType
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Erreur lors de la vérification de l'image.");
+        }
+
+        displayResult(data);
+        saveHistory(lastCheckedInput, true, data);
+      } catch (err) {
+        displayResult({
+          status: "Analyse impossible",
+          explanation: err.message || "Impossible de finaliser la vérification de l'image pour le moment.",
+          claims: [],
+          official_sources: [],
+          limitations: "La vérification de l'image n'a pas pu aboutir.",
+          recommendation: "Réessayez dans quelques instants ou vérifiez votre connexion."
+        });
+      } finally {
+        if (originBtn) originBtn.disabled = false;
+        if (historyBtn) historyBtn.disabled = false;
+        if (verifyBtn) {
+          verifyBtn.disabled = false;
+          verifyBtn.textContent = "Lancer la vérification";
+        }
+      }
+    }
+
+    document.getElementById("originCheckBtn")?.addEventListener("click", () => {
+      runInternalImageCheck(
+        "Vérification de l'origine de l'image",
+        "Examine l'origine probable de cette image, les indices visuels (lieu, contexte, texte, filigrane, capture d'écran, montage éventuel) et indique si son contexte correspond à l'affirmation."
+      );
+    });
+
+    document.getElementById("historyCheckBtn")?.addEventListener("click", () => {
+      runInternalImageCheck(
+        "Vérification de l'historique de l'image",
+        "Évalue si cette image semble provenir d'un événement ancien, recyclé ou sorti de son contexte, et précise quelles limites empêchent de certifier sa toute première publication sans base d'indexation externe."
+      );
+    });
+
+    // Infos image / EXIF sous l'aperçu
+    function parseJpegExifDate(arrayBuffer) {
+      const view = new DataView(arrayBuffer);
+      if (view.byteLength < 12 || view.getUint16(0, false) !== 0xFFD8) {
+        return null;
+      }
+      let offset = 2;
+      while (offset + 4 < view.byteLength) {
+        const marker = view.getUint16(offset, false);
+        const size = view.getUint16(offset + 2, false);
+        if (marker === 0xFFE1) {
+          const exifHeader = String.fromCharCode(
+            view.getUint8(offset + 4),
+            view.getUint8(offset + 5),
+            view.getUint8(offset + 6),
+            view.getUint8(offset + 7)
+          );
+          if (exifHeader === "Exif") {
+            const tiffStart = offset + 10;
+            const littleEndian = view.getUint16(tiffStart, false) === 0x4949;
+            const ifd0Offset = view.getUint32(tiffStart + 4, littleEndian);
+            const entries = view.getUint16(tiffStart + ifd0Offset, littleEndian);
+            for (let i = 0; i < entries; i++) {
+              const entryOffset = tiffStart + ifd0Offset + 2 + i * 12;
+              if (entryOffset + 12 > view.byteLength) break;
+              const tag = view.getUint16(entryOffset, littleEndian);
+              if (tag === 0x0132) {
+                const count = view.getUint32(entryOffset + 4, littleEndian);
+                const valOffset = view.getUint32(entryOffset + 8, littleEndian);
+                const strStart = tiffStart + valOffset;
+                let dateStr = "";
+                for (let c = 0; c < Math.min(count - 1, 19); c++) {
+                  if (strStart + c < view.byteLength) {
+                    dateStr += String.fromCharCode(view.getUint8(strStart + c));
+                  }
+                }
+                if (dateStr) return dateStr;
+              }
+            }
+          }
+        }
+        if (size < 2) break;
+        offset += 2 + size;
+      }
+      return null;
+    }
+
+    async function inspectImageMetadata(file) {
+      const box = document.getElementById("exifInfoBox");
+      if (!box) return;
+      if (!file) {
+        box.style.display = "none";
+        box.textContent = "";
+        return;
+      }
+
+      const sizeKb = Math.round(file.size / 1024);
+      let exifDate = null;
+      if (file.type === "image/jpeg") {
+        try {
+          const buf = await file.arrayBuffer();
+          exifDate = parseJpegExifDate(buf);
+        } catch {
+          exifDate = null;
+        }
+      }
+
+      box.style.display = "block";
+      box.textContent = exifDate
+        ? `Métadonnée EXIF détectée (${sizeKb} Ko) — Date fichier : ${exifDate}`
+        : `Aucune date EXIF lisible (${sizeKb} Ko) — fréquent sur captures d'écran ou images passées par WhatsApp.`;
+    }
+
+    // Lecture image
+    document.getElementById("imageInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      const preview = document.getElementById("imagePreview");
+      if (!file) {
+        currentImageBase64 = null;
+        currentMimeType = null;
+        preview.style.display = "none";
+        syncReverseSearchBox();
+        inspectImageMetadata(null);
+        return;
+      }
+      currentMimeType = file.type;
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentImageBase64 = reader.result;
+        preview.src = reader.result;
+        preview.style.display = "block";
+        syncReverseSearchBox();
+        inspectImageMetadata(file);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const infoInputEl = document.getElementById("infoInput");
+    const charCountEl = document.getElementById("charCount");
+
+    function updateCharCount() {
+      if (!infoInputEl || !charCountEl) return;
+      const len = infoInputEl.value.length;
+      charCountEl.textContent = `${len} / 6000`;
+    }
+
+    infoInputEl.addEventListener("input", updateCharCount);
+
+    document.addEventListener("paste", (e) => {
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type && item.type.startsWith("image/")) {
+          const file = item.getAsFile();
+          if (!file) continue;
+          e.preventDefault();
+          currentMimeType = file.type;
+          const reader = new FileReader();
+          reader.onload = () => {
+            currentImageBase64 = reader.result;
+            const preview = document.getElementById("imagePreview");
+            preview.src = reader.result;
+            preview.style.display = "block";
+            syncReverseSearchBox();
+            inspectImageMetadata(file);
+          };
+          reader.readAsDataURL(file);
+          break;
+        }
+      }
+    });
+
+    // Effacer
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      document.getElementById("infoInput").value = "";
+      document.getElementById("imageInput").value = "";
+      document.getElementById("imagePreview").style.display = "none";
+      document.getElementById("resultCard").classList.remove("visible");
+      currentImageBase64 = null;
+      currentMimeType = null;
+      lastResultData = null;
+      lastCheckedInput = "";
+      syncReverseSearchBox();
+      inspectImageMetadata(null);
+      updateCharCount();
+    });
+
+    function badgeClass(status) {
+      if (status.includes("Confirmée")) return "b-ok";
+      if (status.includes("Contredite")) return "b-bad";
+      if (status.includes("Partiellement")) return "b-part";
+      if (status.includes("impossible")) return "b-imp";
+      return "b-check";
+    }
+
+    function resetFeedbackButtons() {
+      document.getElementById("usefulBtn").classList.remove("selected-up");
+      document.getElementById("notUsefulBtn").classList.remove("selected-down");
+      document.getElementById("feedbackMsg").textContent = "";
+      document.getElementById("copyBtn").textContent = "Copier le rapport";
+    }
+
+    function displayResult(data) {
+      lastResultData = data;
+      resetFeedbackButtons();
+
+      const card = document.getElementById("resultCard");
+      const badge = document.getElementById("statusBadge");
+      const status = data.status || "À vérifier";
+
+      badge.textContent = status;
+      badge.className = "badge " + badgeClass(status);
+
+      document.getElementById("resExplanation").textContent = data.explanation || "";
+
+      const claimsUl = document.getElementById("resClaims");
+      claimsUl.innerHTML = "";
+      const claims = Array.isArray(data.claims) && data.claims.length
+        ? data.claims
+        : ["Aucune affirmation distincte isolée"];
+      claims.forEach((c) => {
+        const li = document.createElement("li");
+        li.textContent = c;
+        claimsUl.appendChild(li);
+      });
+
+      const sourcesDiv = document.getElementById("resSources");
+      sourcesDiv.innerHTML = "";
+      const sources = Array.isArray(data.official_sources) ? data.official_sources : [];
+      if (!sources.length) {
+        sourcesDiv.innerHTML = "<p style='color:var(--muted)'>Aucune source officielle listée pour cette requête.</p>";
+      } else {
+        sources.forEach((s) => {
+          const item = document.createElement("div");
+          item.className = "source-item";
+          const cleanUrl = safeUrl(s.url);
+          const escapedUrl = escapeHtml(cleanUrl);
+          item.innerHTML = `
+            <span class="source-tag">${escapeHtml(s.type || "Source officielle")}</span>
+            <div><strong>${escapeHtml(s.name || "Source")}</strong></div>
+            ${s.note ? `<div style="font-size:0.86rem;color:var(--muted);margin:4px 0;">${escapeHtml(s.note)}</div>` : ""}
+            ${cleanUrl ? `<a href="${escapedUrl}" target="_blank" rel="noopener noreferrer">${escapedUrl}</a>` : ""}
+          `;
+          sourcesDiv.appendChild(item);
+        });
+      }
+
+      document.getElementById("resLimitations").textContent = data.limitations || "";
+      document.getElementById("resRecommendation").textContent = data.recommendation || "";
+      const searchBox = document.getElementById("searchBox");
+      searchBox.srcdoc = data.search_suggestions ? '<base target="_blank">' + data.search_suggestions : "";
+      searchBox.style.display = data.search_suggestions ? "block" : "none";
+      card.classList.add("visible");
+    }
+
+    function statusEmoji(status) {
+      if (!status) return "🔍";
+      if (status.includes("Confirmée")) return "✅";
+      if (status.includes("Contredite")) return "❌";
+      if (status.includes("Partiellement")) return "⚠️";
+      if (status.includes("impossible")) return "⛔";
+      return "🔍";
+    }
+
+    function buildShareText(data) {
+      if (!data) return "";
+      const status = data.status || "À vérifier";
+      const sources = Array.isArray(data.official_sources)
+        ? data.official_sources
+            .slice(0, 3)
+            .map((s) => {
+              const cleanUrl = safeUrl(s.url);
+              return `• ${s.name || "Source"}${cleanUrl ? " : " + cleanUrl : ""}`;
+            })
+            .join("\n")
+        : "";
+      return [
+        `🛡️ *VeriTex* — Vérifier avant de partager`,
+        `${statusEmoji(status)} *Statut :* ${status}`,
+        data.explanation ? `📝 *Analyse :* ${data.explanation}` : "",
+        sources ? `🏛️ *Sources officielles :*\n${sources}` : "",
+        data.recommendation ? `💡 *À retenir :* ${data.recommendation}` : "",
+        `🔗 Vérifier sur VeriTex : https://veritex.onrender.com`
+      ].filter(Boolean).join("\n\n");
+    }
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const textToCopy = buildShareText(lastResultData);
+      if (!textToCopy) return;
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        document.getElementById("copyBtn").textContent = "Rapport copié";
+      } catch {
+        alert("Impossible de copier automatiquement sur ce navigateur.");
+      }
+    });
+
+    document.getElementById("whatsappBtn").addEventListener("click", () => {
+      const textToShare = buildShareText(lastResultData);
+      if (!textToShare) return;
+      const url = "https://wa.me/?text=" + encodeURIComponent(textToShare);
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    function getCardTheme(status) {
+      if (!status) return { accent: "#38bdf8", bgBadge: "rgba(56, 189, 248, 0.22)", label: "🔍 À VÉRIFIER" };
+      if (status.includes("Confirmée")) return { accent: "#10b981", bgBadge: "rgba(16, 185, 129, 0.22)", label: "✅ " + status.toUpperCase() };
+      if (status.includes("Contredite")) return { accent: "#ef4444", bgBadge: "rgba(239, 68, 68, 0.22)", label: "❌ " + status.toUpperCase() };
+      if (status.includes("Partiellement")) return { accent: "#f59e0b", bgBadge: "rgba(245, 158, 11, 0.22)", label: "⚠️ " + status.toUpperCase() };
+      if (status.includes("impossible")) return { accent: "#94a3b8", bgBadge: "rgba(148, 163, 184, 0.22)", label: "⛔ " + status.toUpperCase() };
+      return { accent: "#38bdf8", bgBadge: "rgba(56, 189, 248, 0.22)", label: "🔍 " + status.toUpperCase() };
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = (text || "").split(/\s+/).filter(Boolean);
+      let line = "";
+      let currentY = y;
+      let linesCount = 0;
+
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line ? line + " " + words[i] : words[i];
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && line) {
+          linesCount++;
+          if (maxLines && linesCount === maxLines) {
+            ctx.fillText(line.replace(/\.*$/, "") + "…", x, currentY);
+            return currentY + lineHeight;
+          }
+          ctx.fillText(line, x, currentY);
+          line = words[i];
+          currentY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+
+      if (line) {
+        ctx.fillText(line, x, currentY);
+        currentY += lineHeight;
+      }
+      return currentY;
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function buildVeritexCardCanvas(data) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext("2d");
+      const theme = getCardTheme(data.status || "À vérifier");
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 1080);
+      grad.addColorStop(0, "#0d2240");
+      grad.addColorStop(1, "#071222");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = 6;
+      drawRoundedRect(ctx, 28, 28, 1024, 1024, 32);
+      ctx.stroke();
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "800 44px system-ui, -apple-system, sans-serif";
+      ctx.fillText("VeriTex", 74, 105);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "500 24px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Vérifier avant de partager", 74, 142);
+
+      const dateStr = new Date().toLocaleDateString("fr-FR", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      }).toUpperCase();
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 22px system-ui, -apple-system, sans-serif";
+      ctx.fillText("VÉRIFIÉ LE " + dateStr, 1006, 112);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = theme.bgBadge;
+      drawRoundedRect(ctx, 74, 180, 932, 86, 20);
+      ctx.fill();
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = theme.accent;
+      ctx.font = "800 32px system-ui, -apple-system, sans-serif";
+      ctx.fillText(theme.label, 540, 234);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = "#0e1e36";
+      drawRoundedRect(ctx, 74, 292, 932, 575, 24);
+      ctx.fill();
+      ctx.strokeStyle = "#1e3a5f";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      let cursorY = 342;
+      const claimPreview = lastCheckedInput || (Array.isArray(data.claims) && data.claims[0]) || "";
+      if (claimPreview) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "700 20px system-ui, -apple-system, sans-serif";
+        ctx.fillText("CONTENU SOUMIS :", 114, cursorY);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "italic 25px system-ui, -apple-system, sans-serif";
+        cursorY = wrapCanvasText(ctx, `« ${claimPreview} »`, 114, cursorY + 34, 852, 34, 2) + 14;
+      }
+
+      ctx.fillStyle = "#00c6ff";
+      ctx.font = "700 22px system-ui, -apple-system, sans-serif";
+      ctx.fillText("ANALYSE & FAITS", 114, cursorY);
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "400 28px system-ui, -apple-system, sans-serif";
+      cursorY = wrapCanvasText(ctx, data.explanation || "", 114, cursorY + 38, 852, 40, 6);
+
+      const firstSource = Array.isArray(data.official_sources) && data.official_sources[0]?.name;
+      if (firstSource) {
+        cursorY = Math.max(cursorY + 14, 735);
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "700 20px system-ui, -apple-system, sans-serif";
+        ctx.fillText("SOURCE PRINCIPALE : " + firstSource.slice(0, 65), 114, cursorY);
+      }
+
+      if (data.recommendation) {
+        const recY = Math.max(cursorY + 30, 775);
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "700 20px system-ui, -apple-system, sans-serif";
+        ctx.fillText("RECOMMANDATION", 114, recY);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "400 25px system-ui, -apple-system, sans-serif";
+        wrapCanvasText(ctx, data.recommendation, 114, recY + 34, 852, 34, 2);
+      }
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "700 26px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Rapport VeriTex • veritex.onrender.com", 540, 932);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "400 22px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Outil d'aide à la vérification — Vérifiez avant de partager", 540, 972);
+      ctx.textAlign = "left";
+
+      return { canvas, ctx };
+    }
+
+    function triggerCanvasDownload(canvas) {
+      const link = document.createElement("a");
+      link.download = "veritex-verdict.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function finalizeVeritexCard(data, { forceDownload = false } = {}) {
+      if (!data) return;
+      const { canvas, ctx } = buildVeritexCardCanvas(data);
+
+      const runOutput = () => {
+        if (forceDownload || !navigator.share || !navigator.canShare) {
+          triggerCanvasDownload(canvas);
+          return;
+        }
+
+        canvas.toBlob(async (blob) => {
+          if (!blob) {
+            triggerCanvasDownload(canvas);
+            return;
+          }
+
+          const file = new File([blob], "veritex-verdict.png", { type: "image/png" });
+          const shareData = {
+            title: "VeriTex — Verdict de vérification",
+            text: `VeriTex (${data.status || "À vérifier"}) : https://veritex.onrender.com`,
+            files: [file]
+          };
+
+          if (!navigator.canShare({ files: [file] })) {
+            triggerCanvasDownload(canvas);
+            return;
+          }
+
+          try {
+            await navigator.share(shareData);
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+            triggerCanvasDownload(canvas);
+          }
+        }, "image/png");
+      };
+
+      const renderLogoHeader = () => {
+        const headerGrad = ctx.createLinearGradient(0, 58, 0, 158);
+        headerGrad.addColorStop(0, "#0d2240");
+        headerGrad.addColorStop(1, "#0a1b33");
+        ctx.fillStyle = headerGrad;
+        ctx.fillRect(68, 58, 415, 100);
+        ctx.drawImage(logo, 74, 68, 72, 72);
+        ctx.fillStyle = "#f1f5f9";
+        ctx.font = "800 44px system-ui, -apple-system, sans-serif";
+        ctx.fillText("VeriTex", 160, 112);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "500 22px system-ui, -apple-system, sans-serif";
+        ctx.fillText("Vérifier avant de partager", 160, 144);
+      };
+
+      const logo = new Image();
+      logo.onload = () => {
+        renderLogoHeader();
+        runOutput();
+      };
+      logo.onerror = runOutput;
+      logo.src = "/static/1000376413.jpg";
+    }
+
+    document.getElementById("cardBtn").addEventListener("click", () => {
+      if (!lastResultData) return;
+      finalizeVeritexCard(lastResultData, { forceDownload: true });
+    });
+
+    document.getElementById("shareCardBtn").addEventListener("click", () => {
+      if (!lastResultData) return;
+      finalizeVeritexCard(lastResultData, { forceDownload: false });
+    });
+
+    function recordFeedback(vote) {
+      const logs = JSON.parse(localStorage.getItem(FEEDBACK_KEY) || "[]");
+      logs.unshift({
+        date: new Date().toLocaleString("fr-FR"),
+        status: lastResultData?.status || "À vérifier",
+        vote
+      });
+      localStorage.setItem(FEEDBACK_KEY, JSON.stringify(logs.slice(0, 100)));
+
+      const upBtn = document.getElementById("usefulBtn");
+      const downBtn = document.getElementById("notUsefulBtn");
+      upBtn.classList.remove("selected-up");
+      downBtn.classList.remove("selected-down");
+
+      if (vote === "useful") {
+        upBtn.classList.add("selected-up");
+        document.getElementById("feedbackMsg").textContent = "Merci pour votre retour (marqué comme utile).";
+      } else {
+        downBtn.classList.add("selected-down");
+        document.getElementById("feedbackMsg").textContent = "Merci pour votre retour — pensez à recouper avec les sources officielles.";
+      }
+    }
+
+    document.getElementById("usefulBtn").addEventListener("click", () => recordFeedback("useful"));
+    document.getElementById("notUsefulBtn").addEventListener("click", () => recordFeedback("not_useful"));
+
+    function saveHistory(inputText, hasImg, result) {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      list.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleString("fr-FR"),
+        input: inputText || (hasImg ? "[Image soumise]" : ""),
+        status: result.status || "À vérifier",
+        explanation: result.explanation || ""
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+      updateHistoryCount();
+    }
+
+    function updateHistoryCount() {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      document.getElementById("histCount").textContent = list.length;
+    }
+
+    function renderHistory() {
+      const container = document.getElementById("historyList");
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (!list.length) {
+        container.innerHTML = "<p style='color:var(--muted)'>Aucune vérification enregistrée pour le moment.</p>";
+        return;
+      }
+      container.innerHTML = list.map((item) => `
+        <div class="history-item">
+          <div class="history-top">
+            <span class="badge ${badgeClass(item.status)}" style="margin:0;">${escapeHtml(item.status)}</span>
+            <span style="font-size:0.78rem;color:var(--muted);">${escapeHtml(item.date)}</span>
+          </div>
+          <div style="font-weight:600;margin-bottom:4px;">${escapeHtml(item.input)}</div>
+          <div style="font-size:0.88rem;color:var(--muted);">${escapeHtml(item.explanation)}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      updateHistoryCount();
+      renderHistory();
+    });
+
+    // Lancer vérification
+    document.getElementById("verifyBtn").addEventListener("click", async () => {
+      const text = document.getElementById("infoInput").value.trim();
+      const btn = document.getElementById("verifyBtn");
+
+      if (!text && !currentImageBase64) {
+        alert("Veuillez saisir un texte ou ajouter une image à vérifier.");
+        return;
+      }
+
+      lastCheckedInput = text || (currentImageBase64 ? "[Image soumise]" : "");
+      btn.disabled = true;
+      btn.textContent = "Analyse en cours...";
+
+      try {
+        const res = await fetch("/api/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text,
+            image_base64: currentImageBase64,
+            mime_type: currentMimeType
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Erreur lors de la vérification.");
+        }
+
+        displayResult(data);
+        saveHistory(text, Boolean(currentImageBase64), data);
+      } catch (err) {
+        const isOffline =
+          !navigator.onLine ||
+          (err &&
+            (err.name === "TypeError" ||
+              /failed to fetch|networkerror|load failed/i.test(err.message || "")));
+
+        if (isOffline) {
+          displayResult({
+            status: "Analyse impossible",
+            explanation:
+              "Vous êtes actuellement hors connexion ou le réseau a été interrompu. " +
+              "L'analyse VeriTex nécessite une connexion internet active pour interroger le moteur d'analyse.",
+            claims: [],
+            official_sources: [],
+            limitations:
+              "Aucune vérification à distance n'a pu être effectuée sans accès internet.",
+            recommendation:
+              "Vérifiez votre connexion Wi-Fi ou données mobiles, puis relancez la vérification.",
+          });
+        } else {
+          displayResult({
+            status: "Analyse impossible",
+            explanation:
+              err.message || "Erreur de communication avec le serveur.",
+            claims: [],
+            official_sources: [],
+            limitations:
+              "Vérifiez que le serveur est accessible et que la clé API est bien configurée.",
+            recommendation:
+              "Réessayez dans quelques instants ou vérifiez l'état du service.",
+          });
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Lancer la vérification";
+      }
+    });
+
+    checkBackend();
+    updateHistoryCount();
+    updateCharCount();
+  </script>
+</body>
+</html>
