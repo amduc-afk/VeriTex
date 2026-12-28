@@ -1,0 +1,19 @@
+﻿# Variables d'environnement & clés API
+.env
+.env.*
+!.env.example
+
+# Cache & compilation Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Environnements virtuels & éditeurs
+.venv/
+venv/
+env/
+.vscode/
+.idea/
